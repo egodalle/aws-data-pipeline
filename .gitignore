@@ -1,0 +1,110 @@
+# ============================================
+# AWS Data Pipeline - Git Ignore
+# ============================================
+
+# Terraform
+**/.terraform/
+**/.terraform.lock.hcl
+*.tfstate
+*.tfstate.backup
+*.tfstate.lock.info
+*.tfvars
+!terraform.tfvars.example
+.terraform.tfstate.lock.info
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+*.tfplan
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+*.log
+
+# Lambda Package Dependencies
+lambda_package/boto3/
+lambda_package/botocore/
+lambda_package/requests/
+lambda_package/urllib3/
+lambda_package/certifi/
+lambda_package/charset_normalizer/
+lambda_package/idna/
+lambda_package/s3transfer/
+lambda_package/jmespath/
+lambda_package/python_dateutil/
+lambda_package/six/
+lambda_package/*.dist-info/
+
+# Lambda Deployment Packages
+*.zip
+
+# AWS Credentials (NEVER COMMIT!)
+*.pem
+*.key
+.aws/
+credentials
+config
+
+# Environment Variables
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# OS
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+logs/
+
+# Test files
+response.json
+lambda-payload.json
+lambda-payload-batch2.json
+dentists_batch_*.json
+dentists_batch_*.jsonl
+sample_npi_dentists.json
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Athena query results
+*.csv
+*.txt.metadata
+
+# Project specific
+convert_to_jsonlines.sh
+

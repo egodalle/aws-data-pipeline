@@ -1,0 +1,85 @@
+{
+  "Comment": "NPI Dentist Data Extraction Pipeline - Processes batches until all data is extracted",
+  "StartAt": "ExtractBatch",
+  "States": {
+    "ExtractBatch": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "npi-dentist-extractor",
+        "Payload": {
+          "skip.$": "$.skip",
+          "batch_number.$": "$.batch_number",
+          "bucket.$": "$.bucket",
+          "prefix.$": "$.prefix"
+        }
+      },
+      "ResultSelector": {
+        "statusCode.$": "$.Payload.statusCode",
+        "message.$": "$.Payload.message",
+        "batch_number.$": "$.Payload.batch_number",
+        "records_in_batch.$": "$.Payload.records_in_batch",
+        "s3_key.$": "$.Payload.s3_key",
+        "has_more.$": "$.Payload.has_more",
+        "next_skip.$": "$.Payload.next_skip"
+      },
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 30,
+          "MaxAttempts": 3,
+          "BackoffRate": 2.0
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "ResultPath": "$.error",
+          "Next": "ExtractFailed"
+        }
+      ],
+      "Next": "CheckIfMoreData"
+    },
+    "CheckIfMoreData": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.has_more",
+          "BooleanEquals": true,
+          "Next": "WaitBetweenBatches"
+        }
+      ],
+      "Default": "ExtractComplete"
+    },
+    "WaitBetweenBatches": {
+      "Type": "Wait",
+      "Seconds": 5,
+      "Next": "PrepareNextBatch"
+    },
+    "PrepareNextBatch": {
+      "Type": "Pass",
+      "Parameters": {
+        "skip.$": "$.next_skip",
+        "batch_number.$": "States.MathAdd($.batch_number, 1)",
+        "bucket.$": "$.bucket",
+        "prefix.$": "$.prefix"
+      },
+      "Next": "ExtractBatch"
+    },
+    "ExtractComplete": {
+      "Type": "Succeed",
+      "Comment": "All dentist data has been extracted successfully"
+    },
+    "ExtractFailed": {
+      "Type": "Fail",
+      "Cause": "Lambda execution failed",
+      "Error": "ExtractionError"
+    }
+  }
+}
+

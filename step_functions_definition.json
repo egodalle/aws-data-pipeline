@@ -1,0 +1,54 @@
+{
+  "Comment": "NPI Dentist Data Pipeline - Paginated Processing",
+  "StartAt": "FetchDentistsBatch",
+  "States": {
+    "FetchDentistsBatch": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "YOUR_LAMBDA_FUNCTION_NAME",
+        "Payload": {
+          "skip.$": "$.skip",
+          "batch_number.$": "$.batch_number",
+          "bucket.$": "$.bucket",
+          "prefix.$": "$.prefix"
+        }
+      },
+      "ResultSelector": {
+        "statusCode.$": "$.Payload.statusCode",
+        "message.$": "$.Payload.message",
+        "batch_number.$": "$.Payload.batch_number",
+        "records_in_batch.$": "$.Payload.records_in_batch",
+        "next_skip.$": "$.Payload.next_skip",
+        "s3_key.$": "$.Payload.s3_key"
+      },
+      "ResultPath": "$.result",
+      "Next": "CheckMoreRecords"
+    },
+    "CheckMoreRecords": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.result.next_skip",
+          "IsPresent": true,
+          "Next": "PrepareNextBatch"
+        }
+      ],
+      "Default": "CompleteSuccess"
+    },
+    "PrepareNextBatch": {
+      "Type": "Pass",
+      "Parameters": {
+        "skip.$": "$.result.next_skip",
+        "batch_number.$": "States.MathAdd($.batch_number, 1)",
+        "bucket.$": "$.bucket",
+        "prefix.$": "$.prefix"
+      },
+      "Next": "FetchDentistsBatch"
+    },
+    "CompleteSuccess": {
+      "Type": "Succeed"
+    }
+  }
+}
+

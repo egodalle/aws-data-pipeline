@@ -1,0 +1,40 @@
+# Copy this file to terraform.tfvars and update with your values
+# cp terraform.tfvars.example terraform.tfvars
+
+# AWS Configuration
+aws_region   = "ap-southeast-1"  # Asia Pacific (Singapore)
+project_name = "npi-datalake"
+environment  = "sandbox"
+owner        = "data-engineering"
+
+# Budget Configuration
+monthly_budget_limit = "50.00"  # Total monthly budget
+s3_budget_limit      = "20.00"  # S3 specific budget
+athena_budget_limit  = "10.00"  # Athena specific budget
+
+# Alert emails - REPLACE WITH YOUR EMAIL ADDRESSES
+budget_alert_emails = [
+  "your-email@example.com",
+  "team-lead@example.com"
+]
+
+# Glue Crawler Schedule
+# Options:
+#   "cron(0 2 * * ? *)"    - Daily at 2 AM UTC
+#   "cron(0 */6 * * ? *)"  - Every 6 hours
+#   "cron(0 0 * * SUN *)"  - Weekly on Sunday at midnight
+glue_crawler_schedule = "cron(0 2 * * ? *)"
+
+# Athena Results Retention
+athena_results_retention_days = 30  # Days to keep query results
+
+# S3 Lifecycle
+bronze_glacier_transition_days = 90  # Days before moving to Glacier
+enable_s3_versioning          = true
+
+# Additional Tags
+additional_tags = {
+  CostCenter = "Engineering"
+  Project    = "NPI-Data-Pipeline"
+}
+
